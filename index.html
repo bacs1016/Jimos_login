@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录/注册</title>
+<style>
+  body{font-family:system-ui;background:#f2f4f8;display:flex;justify-content:center;padding-top:60px;margin:0}
+  .box{background:#fff;padding:24px;border-radius:12px;width:300px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+  input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:8px}
+  button{width:100%;padding:10px;border:0;border-radius:8px;background:#1677ff;color:#fff;font-size:15px}
+  .h{display:none}.msg{font-size:13px;min-height:18px;color:red;text-align:center}
+  a{color:#1677ff;cursor:pointer;font-size:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h3 id="t" style="text-align:center">登录</h3>
+  <div class="msg" id="m"></div>
+  <form id="lf">
+    <input name="username" placeholder="用户名" required>
+    <input name="password" type="password" placeholder="密码" required>
+    <button>登录</button>
+  </form>
+  <form id="rf" class="h">
+    <input name="username" placeholder="用户名" required>
+    <input name="password" type="password" placeholder="密码≥6位" required>
+    <input name="nickname" placeholder="昵称选填">
+    <input name="email" placeholder="邮箱选填">
+    <button>注册</button>
+  </form>
+  <p style="text-align:center"><span id="tip">没账号？</span><a onclick="sw()">去注册</a></p>
+</div>
+<script>
+let isL = true;
+function sw(){
+  isL = !isL;
+  lf.classList.toggle('h', !isL);
+  rf.classList.toggle('h', isL);
+  t.textContent = isL ? '登录' : '注册';
+  tip.textContent = isL ? '没账号？' : '有账号？';
+  document.querySelector('p a').textContent = isL ? '去注册' : '去登录';
+  m.textContent = '';
+}
+async function post(u, d){
+  const r = await fetch(u, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(d) });
+  return r.json();
+}
+lf.onsubmit = async e => {
+  e.preventDefault();
+  const r = await post('/api/login', Object.fromEntries(new FormData(lf)));
+  m.textContent = r.msg; m.style.color = r.ok ? 'green' : 'red';
+  if (r.ok) location.href = '/home';
+};
+rf.onsubmit = async e => {
+  e.preventDefault();
+  const r = await post('/api/register', Object.fromEntries(new FormData(rf)));
+  m.textContent = r.msg; m.style.color = r.ok ? 'green' : 'red';
+  if (r.ok) location.href = '/home';
+};
+</script>
+</body>
+</html>
